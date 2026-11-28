@@ -4,9 +4,11 @@ import '../constans.dart';
 class CustomTextFormField extends StatefulWidget {
  final String label;
  final bool isPassword;
+ String? Function(String?)? validator;
  TextEditingController? controller;
    CustomTextFormField({
     super.key, required this.label,  this.isPassword = false,
+     this.validator,
     this.controller
   });
 
@@ -19,6 +21,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      validator:widget.validator ,
       controller:widget. controller,
       obscureText:widget. isPassword ? isHidden : false,
       decoration: InputDecoration(
@@ -36,12 +39,25 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
             borderSide: BorderSide(color: kLightColor2,
                 width: 2),
             borderRadius: BorderRadius.circular(6),
-          ),focusedBorder: OutlineInputBorder(
+          ),
+        focusedBorder: OutlineInputBorder(
         borderSide: BorderSide(color: kDarkColor2,
             width: 3),
         borderRadius: BorderRadius.circular(12),
 
-      )
+      ),
+        errorBorder: OutlineInputBorder(
+            borderSide: BorderSide(color: Colors.red,
+                width: 2),
+            borderRadius: BorderRadius.circular(6),
+          ),
+        focusedErrorBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: Colors.red,
+            width: 3),
+        borderRadius: BorderRadius.circular(12),
+
+      ),
+
       ),
     );
   }

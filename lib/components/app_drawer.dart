@@ -1,5 +1,6 @@
 
 
+import 'package:chat_second/authentication/auth_services.dart';
 import 'package:flutter/material.dart';
 
 import '../constans.dart';
@@ -27,6 +28,7 @@ class AppDrawer extends StatelessWidget {
 
             ),
             onTap: (){
+              AuthServices().signOut();
               Navigator.pushReplacement(context, MaterialPageRoute(builder: (context)=>WelcomeScreen()));
             },
           )
