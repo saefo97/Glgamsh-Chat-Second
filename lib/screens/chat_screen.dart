@@ -1,13 +1,35 @@
+import 'package:chat_second/components/loading_screen.dart';
 import 'package:chat_second/constans.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
 import '../components/app_drawer.dart';
 
-class ChatScreen extends StatelessWidget {
+class ChatScreen extends StatefulWidget {
   ChatScreen({super.key});
 
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
   bool isMe = true;
 
-  List<String> X = ["Hi", "Wenk", "Block"];
+  TextEditingController messageController = TextEditingController();
+
+  String userEmail = "";
+
+  getUserEmail() {
+    userEmail = FirebaseAuth.instance.currentUser!.email!;
+  }
+
+  @override
+  void initState() {
+    getUserEmail();
+    print(userEmail);
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,44 +48,57 @@ class ChatScreen extends StatelessWidget {
       endDrawer: AppDrawer(),
       body: SafeArea(
         bottom: true,
-        child: ListView.builder(
-          itemCount: X.length,
-          itemBuilder: (context, index) {
-            return Container(
-              margin: EdgeInsets.only(bottom: 8),
-              alignment: isMe
-                  ? AlignmentGeometry.centerRight
-                  : Alignment.centerLeft,
-        
-              child: Container(
-                decoration: BoxDecoration(
-                  color: isMe ? kLightColor1 : kDarkColor2,
-                  borderRadius: isMe
-                      ? BorderRadius.only(
-                          bottomLeft: Radius.circular(32),
-                          bottomRight: Radius.circular(32),
-                          topLeft: Radius.circular(32),
-                        )
-                      : BorderRadius.only(
-                          bottomLeft: Radius.circular(32),
-                          bottomRight: Radius.circular(32),
-                          topRight: Radius.circular(32),
-                        ),
-                ),
-                padding: EdgeInsets.all(8),
-                child: Text(
-                  X[index],
-                  style: TextStyle(
-                    fontFamily: "times",
-                    color: isMe ? Colors.black : Colors.white,
-                    fontSize: 18,
+        child: StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance.collection("messages").snapshots(),
+          builder: (context, snapshot) {
+          if(snapshot.connectionState == ConnectionState.waiting){
+            return LoadingScreen();
+          }else if(snapshot.connectionState == ConnectionState.active){
+            return ListView.builder(
+              itemCount: snapshot.data!.size,
+              itemBuilder: (context, index) {
+                return Container(
+                  margin: EdgeInsets.only(bottom: 8),
+                  alignment: isMe
+                      ? AlignmentGeometry.centerRight
+                      : Alignment.centerLeft,
+
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: isMe ? kLightColor1 : kDarkColor2,
+                      borderRadius: isMe
+                          ? BorderRadius.only(
+                        bottomLeft: Radius.circular(32),
+                        bottomRight: Radius.circular(32),
+                        topLeft: Radius.circular(32),
+                      )
+                          : BorderRadius.only(
+                        bottomLeft: Radius.circular(32),
+                        bottomRight: Radius.circular(32),
+                        topRight: Radius.circular(32),
+                      ),
+                    ),
+                    padding: EdgeInsets.all(8),
+                    child: Text(
+                      snapshot.data!.docs[index]["message"],
+                      style: TextStyle(
+                        fontFamily: "times",
+                        color: isMe ? Colors.black : Colors.white,
+                        fontSize: 18,
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
+              padding: EdgeInsets.all(8),
             );
-          },
-          padding: EdgeInsets.all(8),
-        ),
+          }
+
+          return Container();
+        }
+
+
+        ,),
       ),
       bottomSheet: SafeArea(
         bottom: true,
@@ -73,6 +108,7 @@ class ChatScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: TextField(
+                  controller: messageController,
                   minLines: 1,
                   maxLines: 5,
                   decoration: InputDecoration(
@@ -86,7 +122,11 @@ class ChatScreen extends StatelessWidget {
                 color: kDarkColor1,
 
                 onPressed: () {
-
+                  FirebaseFirestore.instance.collection("messages").doc().set({
+                    "message" : messageController.text.trim(),
+                    "sender" : userEmail,
+                    "time" : DateTime.now()
+                  });
                 },
                 icon: Icon(Icons.send),
               ),
@@ -97,4 +137,3 @@ class ChatScreen extends StatelessWidget {
     );
   }
 }
-
