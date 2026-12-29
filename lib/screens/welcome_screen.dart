@@ -6,62 +6,12 @@ import 'package:flutter/material.dart';
 
 import '../constans.dart';
 
-class WelcomeScreen extends StatefulWidget {
+class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
-
-  @override
-  State<WelcomeScreen> createState() => _WelcomeScreenState();
-}
-
-class _WelcomeScreenState extends State<WelcomeScreen>
-    with SingleTickerProviderStateMixin {
-  // controller , animation, mixin
-
-  AnimationController? _animationController;
-  Animation? colorTween;
-  Animation<Offset>? offsetImage;
-  Animation<double>? fadeImage;
-
-
-  @override
-  void initState() {
-    _animationController = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: 500),
-    );
-    colorTween = ColorTween(
-      begin: kDarkColor2,
-      end: Colors.white,
-    ).animate(_animationController!);
-    _animationController!.addListener(() {
-      setState(() {
-        print(colorTween!.value);
-      });
-    });
-
-    offsetImage = Tween<Offset>(
-      begin: Offset( 0, -0.3),
-      end: Offset(0, 0)
-    ).animate(_animationController!);
-    _animationController!.forward();
-    
-    fadeImage = Tween<double>(
-      begin: 0.0,end: 1
-    ).animate(_animationController!);
-
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _animationController!.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: colorTween!.value,
       body: BackgroundDecoration(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -75,16 +25,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             //   ),
             // ),
             //    Image.network("https://kitchen.sayidaty.net/uploads/small/f4/f4dd06616700c8a35cda336664339134_w750_h500.jpg"),
-            FadeTransition(
-              
-              opacity: fadeImage!,
-              child: SlideTransition(
-                position: offsetImage!,
-                child: Hero(
-                  tag: 'logo',
-                  child: Image.asset("assets/images/logo.png", height: 150),
-                ),
-              ),
+            Hero(
+              tag: 'logo',
+              child: Image.asset("assets/images/logo.png", height: 150),
             ),
             SizedBox(height: 12),
 
